@@ -122,7 +122,14 @@ jobs:
           else
             gh release create "$RELEASE_TAG" --draft --verify-tag --title "Writer May Cry $RELEASE_TAG" --notes-file docs/release-notes.md
           fi
-          PREVIOUS_TAG="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>/dev/null || true)"
+          if PREVIOUS_TAG="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2> latest-release-error.log)"; then
+            :
+          elif grep -q 'HTTP 404' latest-release-error.log; then
+            PREVIOUS_TAG=""
+          else
+            cat latest-release-error.log >&2
+            exit 1
+          fi
           PROMOTE="$(node tools/release-policy.mjs "$RELEASE_TAG" "$PREVIOUS_TAG")"
           gh release upload "$RELEASE_TAG" release-assets/* --clobber
           gh release edit "$RELEASE_TAG" --draft=false --latest="$PROMOTE"
