@@ -1,0 +1,128 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to build, for example v0.3.0
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: win
+            arch: x64
+          - os: macos-15
+            platform: mac
+            arch: arm64
+          - os: macos-15-intel
+            platform: mac
+            arch: x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Validate tag
+        run: node -e "if(process.env.RELEASE_TAG !== 'v'+require('./package.json').version)throw new Error('Tag does not match package version')"
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: Build platform installers
+        run: npx electron-builder --${{ matrix.platform }} --${{ matrix.arch }} --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Verify Windows update metadata
+        if: matrix.platform == 'win'
+        run: node tools/verify-windows-feed.mjs dist
+      - name: Validate packaged app on Windows
+        if: matrix.platform == 'win'
+        shell: pwsh
+        run: |
+          $env:WMC_EXECUTABLE_PATH = Join-Path (Get-Location) 'dist/win-unpacked/Writer May Cry.exe'
+          npx playwright test
+        env:
+          WMC_SKIP_NATIVE_TEST: '1'
+      - name: Validate packaged app on Mac
+        if: matrix.platform == 'mac'
+        shell: bash
+        run: |
+          if [ "${{ matrix.arch }}" = "arm64" ]; then APP_DIR=mac-arm64; else APP_DIR=mac; fi
+          export WMC_EXECUTABLE_PATH="$PWD/dist/$APP_DIR/Writer May Cry.app/Contents/MacOS/Writer May Cry"
+          npx playwright test
+        env:
+          WMC_SKIP_NATIVE_TEST: '1'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.platform }}-${{ matrix.arch }}
+          if-no-files-found: error
+          path: |
+            dist/*.exe
+            dist/*.dmg
+            dist/*.blockmap
+            dist/latest.yml
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: release-diagnostics-${{ matrix.platform }}-${{ matrix.arch }}
+          path: test-results/
+  publish:
+    needs: build
+    concurrency:
+      group: release-publication
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: release-assets
+          merge-multiple: true
+      - name: Verify complete release set
+        run: |
+          node tools/verify-release-set.mjs release-assets
+          node tools/verify-windows-feed.mjs release-assets
+      - name: Publish one complete release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          if gh release view "$RELEASE_TAG" --json isDraft > release-state.json 2>/dev/null; then
+            if [ "$(node -p "JSON.parse(require('fs').readFileSync('release-state.json')).isDraft")" != "true" ]; then
+              echo "Release is already published; leave immutable assets unchanged."
+              exit 0
+            fi
+          else
+            gh release create "$RELEASE_TAG" --draft --verify-tag --title "Writer May Cry $RELEASE_TAG" --notes-file docs/release-notes.md
+          fi
+          PREVIOUS_TAG="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>/dev/null || true)"
+          PROMOTE="$(node tools/release-policy.mjs "$RELEASE_TAG" "$PREVIOUS_TAG")"
+          gh release upload "$RELEASE_TAG" release-assets/* --clobber
+          gh release edit "$RELEASE_TAG" --draft=false --latest="$PROMOTE"

@@ -1,0 +1,10 @@
+{
+  "D": { "audio": "D.mp3" },
+  "C": { "word": "C-word.png", "audio": "C.mp3" },
+  "B": { "letter": "B.png", "word": "B-word.png", "audio": "B.mp3" },
+  "A": { "letter": "A.png", "word": "A-word.png", "audio": "A.mp3" },
+  "S": { "word": "S-word.png", "audio": "S.mp3" },
+  "SS": { "audio": "SS.mp3" },
+  "SSS": { "audio": "SSS.mp3" },
+  "STORM": { "audio": "storm.wav" }
+}

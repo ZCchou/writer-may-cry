@@ -1,0 +1,27 @@
+Personal research theme — NOT a complete verified extraction from Devil May Cry 5.
+Game artwork and recorded game audio: original rights belong to Capcom.
+
+A.png, B.png: cropped from https://www.pngitem.com/pimgs/b/303-3034951_devil-may-cry-png.png (original alpha retained, provenance unverified).
+C-word.png, B-word.png, A-word.png, S-word.png: derived from HiClipart public JPEG previews, with baked-in checkerboard removed. Lossy drafts; not original transparent textures.
+Preview source URLs and hashes are retained in the project's assets/manifest.json and assets/references/downloads.json.
+
+Audio source URLs, community labelled; full decoding checked, game version and voice NOT independently verified:
+D.mp3 https://www.myinstants.com/media/sounds/dismal-dmc5.mp3
+C.mp3 https://www.myinstants.com/media/sounds/crazy-dmc.mp3
+B.mp3 https://www.myinstants.com/media/sounds/badass-dmc.mp3
+A.mp3 https://www.myinstants.com/media/sounds/apocalyptic.mp3
+S.mp3 https://www.myinstants.com/media/sounds/savage-dmc5.mp3
+SS.mp3 https://www.myinstants.com/media/sounds/sick-skills-dmc5.mp3
+SSS.mp3 https://www.myinstants.com/media/sounds/sss-dmc5.mp3
+
+Audio is disabled by default. Audition and acknowledge its source status before enabling.
+Missing imagery uses a text fallback. No generative AI images are represented as original assets.
+Before public distribution obtain applicable permissions or replace these third-party assets.
+
+0.2.0 storm music:
+storm.wav: first 5.5 seconds, with 100ms fade-out, decoded from the community clip
+https://www.myinstants.com/media/sounds/i-am-the-storm-that-is-approaching.mp3
+Source page: https://www.myinstants.com/en/instant/i-am-the-storm-that-is-approaching-10657/
+Original research source is not packaged. Excerpt is 48kHz stereo 16-bit PCM.
+Community identity/title is not independently verified by human audition.
+The screen slash animation is implemented locally with CSS/SVG; it is not extracted game animation footage.

@@ -1,0 +1,171 @@
+[
+  {
+    "file": "extracted/letter-A.png",
+    "source": "https://www.pngitem.com/pimgs/b/303-3034951_devil-may-cry-png.png",
+    "status": "original alpha preserved; third-party image, not a verified game-file extraction",
+    "sha256": "70854d5af9433aa70a2db1426bea7612dd10ecf0cef6ff9b97622cd878e1a180",
+    "width": 535,
+    "height": 658,
+    "transparent": true
+  },
+  {
+    "file": "extracted/letter-B.png",
+    "source": "https://www.pngitem.com/pimgs/b/303-3034951_devil-may-cry-png.png",
+    "status": "original alpha preserved; third-party image, not a verified game-file extraction",
+    "sha256": "57df8670d2e97e8950302b52229846a0e60a9d56c18cf1f90ff6e469577418a7",
+    "width": 404,
+    "height": 646,
+    "transparent": true
+  },
+  {
+    "file": "extracted/preview-cutouts/apocalyptic-rank-render.png",
+    "source": "references/render-devil-may-cry-5-apocalyptic-rank-render-png-clipart.jpg",
+    "status": "DRAFT: checkerboard removed from lossy JPEG preview; edge/highlight defects possible",
+    "sha256": "894fbb129ab557606fda071e8450beeeb12e6178e3acbd0f2ae3e398f68af1e9",
+    "width": 644,
+    "height": 178,
+    "transparent": true
+  },
+  {
+    "file": "extracted/preview-cutouts/badass-rank-render.png",
+    "source": "references/render-devil-may-cry-5-badass-rank-render-png-clipart.jpg",
+    "status": "DRAFT: checkerboard removed from lossy JPEG preview; edge/highlight defects possible",
+    "sha256": "3eb48f7186dfc26dd7806a5b5f1f927ce3dfeb805a30c09e5b75a9a111ff14ad",
+    "width": 649,
+    "height": 242,
+    "transparent": true
+  },
+  {
+    "file": "extracted/preview-cutouts/crazy-rank-render.png",
+    "source": "references/render-devil-may-cry-5-crazy-rank-render-png-clipart.jpg",
+    "status": "DRAFT: checkerboard removed from lossy JPEG preview; edge/highlight defects possible",
+    "sha256": "16d6dbde0bc2942b833cd2ed8fe70b644d3e7596f572778164e5c45774ef7480",
+    "width": 581,
+    "height": 292,
+    "transparent": true
+  },
+  {
+    "file": "extracted/preview-cutouts/s-rank-render-gray-letter-s-text.png",
+    "source": "references/render-devil-may-cry-5-s-rank-render-gray-letter-s-text-png-clipart.jpg",
+    "status": "DRAFT: checkerboard removed from lossy JPEG preview; edge/highlight defects possible",
+    "sha256": "e22f2a4c2a5eec66027c2b34b3991521a391de41001368c109a3d0c6064fb918",
+    "width": 426,
+    "height": 660,
+    "transparent": true
+  },
+  {
+    "file": "extracted/preview-cutouts/savage-rank-render.png",
+    "source": "references/render-devil-may-cry-5-savage-rank-render-png-clipart.jpg",
+    "status": "DRAFT: checkerboard removed from lossy JPEG preview; edge/highlight defects possible",
+    "sha256": "b7e63b1a0dcdf151151f135d5712f63b32343f247411ea92a4f0d108c1f2c6b6",
+    "width": 531,
+    "height": 312,
+    "transparent": true
+  },
+  {
+    "file": "extracted/preview-cutouts/smoken-rank-render.png",
+    "source": "references/render-devil-may-cry-5-smoken-rank-render-png-clipart.jpg",
+    "status": "DRAFT: checkerboard removed from lossy JPEG preview; edge/highlight defects possible",
+    "sha256": "d3a5a0181151da14926ce11da34583b6b868f657b0f0f9591a0b7bdfe1b3bffc",
+    "width": 491,
+    "height": 248,
+    "transparent": true
+  },
+  {
+    "file": "extracted/preview-cutouts/style-rank-render.png",
+    "source": "references/render-devil-may-cry-5-style-rank-render-png-clipart.jpg",
+    "status": "DRAFT: checkerboard removed from lossy JPEG preview; edge/highlight defects possible",
+    "sha256": "d3fcb5568093e8aed1cc64c097dbcaa312cf7e281826a01d85616074f6c2cc91",
+    "width": 458,
+    "height": 310,
+    "transparent": true
+  },
+  {
+    "file": "audio/wav-candidates/A.wav",
+    "source": "https://www.myinstants.com/media/sounds/apocalyptic.mp3",
+    "status": "community-labelled audio; decoded successfully; game version/voice not aurally verified",
+    "sha256": "25800c91a80ae938fc09bbb30464147e0b278be4ca1d745b325bc726a3414c2a",
+    "rank": "A",
+    "seconds": 1.963,
+    "sample_rate": 48000,
+    "channels": 2,
+    "peak": 0.7119
+  },
+  {
+    "file": "audio/wav-candidates/B.wav",
+    "source": "https://www.myinstants.com/media/sounds/badass-dmc.mp3",
+    "status": "community-labelled audio; decoded successfully; game version/voice not aurally verified",
+    "sha256": "bf32a9a733c6a786e885858449b3bd4bff30721bc37f22e75ea04f5ff292048f",
+    "rank": "B",
+    "seconds": 1.728,
+    "sample_rate": 48000,
+    "channels": 2,
+    "peak": 0.7188
+  },
+  {
+    "file": "audio/wav-candidates/C.wav",
+    "source": "https://www.myinstants.com/media/sounds/crazy-dmc.mp3",
+    "status": "community-labelled audio; decoded successfully; game version/voice not aurally verified",
+    "sha256": "0020baa82c5a66de6be96ee01be645b53183ce72fc64f96002ceadbfe11d27b1",
+    "rank": "C",
+    "seconds": 2.432,
+    "sample_rate": 48000,
+    "channels": 2,
+    "peak": 0.5977
+  },
+  {
+    "file": "audio/wav-candidates/D.wav",
+    "source": "https://www.myinstants.com/media/sounds/dismal-dmc5.mp3",
+    "status": "community-labelled audio; decoded successfully; game version/voice not aurally verified",
+    "sha256": "d6b6e42462e5a1fd42811af84f3dc4bc0b03b66d58b591d491a49a3e35cb6a03",
+    "rank": "D",
+    "seconds": 1.387,
+    "sample_rate": 48000,
+    "channels": 2,
+    "peak": 0.5617
+  },
+  {
+    "file": "audio/wav-candidates/S.wav",
+    "source": "https://www.myinstants.com/media/sounds/savage-dmc5.mp3",
+    "status": "community-labelled audio; decoded successfully; game version/voice not aurally verified",
+    "sha256": "7fe9f940692d0f051da10898f2f43dc1f7722f34761f9db5d690d6d21befbcbd",
+    "rank": "S",
+    "seconds": 1.92,
+    "sample_rate": 48000,
+    "channels": 2,
+    "peak": 0.7089
+  },
+  {
+    "file": "audio/wav-candidates/SS.wav",
+    "source": "https://www.myinstants.com/media/sounds/sick-skills-dmc5.mp3",
+    "status": "community-labelled audio; decoded successfully; game version/voice not aurally verified",
+    "sha256": "f904d7d876896df59e424efe668699379173d7cca421a65b7826a567dc3df2e6",
+    "rank": "SS",
+    "seconds": 1.92,
+    "sample_rate": 48000,
+    "channels": 2,
+    "peak": 0.7399
+  },
+  {
+    "file": "audio/wav-candidates/SSS.wav",
+    "source": "https://www.myinstants.com/media/sounds/sss-dmc5.mp3",
+    "status": "community-labelled audio; decoded successfully; game version/voice not aurally verified",
+    "sha256": "c54e97d672b20dd4b506ba30939c8c176060c11b306c72a5b7c5cec04bfd4dd2",
+    "rank": "SSS",
+    "seconds": 3.349,
+    "sample_rate": 48000,
+    "channels": 2,
+    "peak": 0.774
+  },
+  {
+    "file": "audio/wav-candidates/SSS-alt.wav",
+    "source": "https://www.myinstants.com/media/sounds/sss-dmc-v.mp3",
+    "status": "community-labelled audio; decoded successfully; game version/voice not aurally verified",
+    "sha256": "438dbb9e7f157608be82cb56f66c22f9cfa30e31debcfed4b9002420d2b0426d",
+    "rank": "SSS-alt",
+    "seconds": 2.833,
+    "sample_rate": 44100,
+    "channels": 2,
+    "peak": 0.7388
+  }
+]

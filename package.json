@@ -1,0 +1,101 @@
+{
+  "name": "writer-may-cry",
+  "version": "0.3.0",
+  "description": "A floating desktop style rank for your keyboard flow",
+  "main": "out/main/index.js",
+  "author": "Writer May Cry",
+  "private": true,
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run",
+    "test:e2e": "npm run build && playwright test",
+    "pack": "npm run build && electron-builder --dir",
+    "dist:win": "npm run build && electron-builder --win nsis --x64",
+    "dist:mac": "npm run build && electron-builder --mac dmg --x64 --arm64"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "semver": "7.7.3",
+    "uiohook-napi": "^1.5.4",
+    "zod": "^4.1.13"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@playwright/test": "^1.57.0",
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "@types/semver": "^7.8.0",
+    "@vitejs/plugin-react": "^5.1.1",
+    "electron": "^39.2.4",
+    "electron-builder": "^26.0.12",
+    "electron-vite": "^5.0.0",
+    "eslint": "^9.39.1",
+    "js-yaml": "4.1.1",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.48.0",
+    "vite": "^7.2.4",
+    "vitest": "^4.0.14"
+  },
+  "build": {
+    "appId": "studio.writermaycry.desktop",
+    "productName": "Writer May Cry",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "out/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "**/*.node"
+    ],
+    "npmRebuild": false,
+    "extraResources": [
+      {
+        "from": "assets/runtime",
+        "to": "theme"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "signAndEditExecutable": false,
+      "verifyUpdateCodeSignature": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.productivity",
+      "minimumSystemVersion": "14.0",
+      "identity": "-",
+      "extendInfo": {
+        "NSInputMonitoringUsageDescription": "Count independent key presses for your local writing rank. No typed text is saved.",
+        "NSAccessibilityUsageDescription": "Observe key press events to update the floating writing rank."
+      },
+      "notarize": false
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "ZCchou",
+        "repo": "writer-may-cry"
+      }
+    ],
+    "artifactName": "Writer-May-Cry-${version}-${os}-${arch}.${ext}"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ZCchou/writer-may-cry.git"
+  },
+  "homepage": "https://github.com/ZCchou/writer-may-cry/releases"
+}
