@@ -105,9 +105,16 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - uses: actions/download-artifact@v4
         with:
-          pattern: release-*
+          name: release-win-x64
           path: release-assets
-          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-mac-arm64
+          path: release-assets
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-mac-x64
+          path: release-assets
       - name: Verify complete release set
         run: |
           node tools/verify-release-set.mjs release-assets

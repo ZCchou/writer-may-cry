@@ -20,6 +20,14 @@ async function fixture(modernHash?: string) {
   return directory
 }
 describe('release publication gates', () => {
+  it('downloads only the three named installer artifacts, excluding failed-run diagnostics', () => {
+    const require = createRequire(import.meta.url)
+    const yaml = require('js-yaml') as { load(value: string): { jobs: { publish: { steps: { uses?: string; with?: { name?: string; pattern?: string } }[] } } } }
+    const workflow = yaml.load(readFileSync(resolve('.github/workflows/release.yml'), 'utf8'))
+    const downloads = workflow.jobs.publish.steps.filter(step => step.uses?.startsWith('actions/download-artifact@'))
+    expect(downloads.map(step => step.with?.name).sort()).toEqual(['release-mac-arm64', 'release-mac-x64', 'release-win-x64'])
+    expect(downloads.every(step => !step.with?.pattern)).toBe(true)
+  })
   it('publishes a first release even when gh writes a JSON error body for latest HTTP404', async () => {
     const require = createRequire(import.meta.url)
     const yaml = require('js-yaml') as { load(value: string): { jobs: { publish: { steps: { name?: string; run?: string }[] } } } }
