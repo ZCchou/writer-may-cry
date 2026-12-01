@@ -66,6 +66,10 @@ test('starts the native listener, counts a real global key and resets when pause
     const result = await window.writer.saveSettings({ ...s.settings, scoring: { windowMinutes: 1, thresholds: [1, 2, 3, 4, 5, 6] } })
     if (!result.ok) throw new Error(result.error)
   })
+  const hud = app.windows().find(w => w.url().endsWith('#hud'))!
+  const rings = hud.locator('.rank-ripples path')
+  await expect(rings).toHaveCount(1)
+  const restingRing = await rings.first().getAttribute('d')
   // Generate one F24 through the native library. No text or global shortcut is typed.
   await app.evaluate(({ app }) => {
     const requireNative = process.getBuiltinModule('module').createRequire(app.getAppPath() + '/package.json')
@@ -73,20 +77,59 @@ test('starts the native listener, counts a real global key and resets when pause
     for (let i = 0; i < 10; i++) hook.uIOhook.keyTap(hook.UiohookKey.F24)
   })
   await expect(page.getByTestId('session-count')).not.toHaveText('0')
-  const hud = app.windows().find(w => w.url().endsWith('#hud'))!
+  await expect.poll(() => rings.first().getAttribute('d')).not.toBe(restingRing)
   await expect(hud.locator('.rank-display')).toHaveClass(/rank-SSS/)
+  await expect(rings).toHaveCount(8)
+  expect(Number(await hud.locator('.rank-glyph').getAttribute('data-energy'))).toBeGreaterThan(.95)
   await expect(hud.locator('.rank-display')).not.toHaveClass(/rank-up/)
+  await expect.poll(() => rings.first().getAttribute('d')).toBe(restingRing)
+  // Another key at the same rank must retrigger the rings, independently of upgrades.
+  await app.evaluate(({ app }) => {
+    const requireNative = process.getBuiltinModule('module').createRequire(app.getAppPath() + '/package.json')
+    const hook = requireNative('uiohook-napi')
+    hook.uIOhook.keyTap(hook.UiohookKey.F24)
+  })
+  await expect.poll(() => rings.first().getAttribute('d')).not.toBe(restingRing)
   await hud.screenshot({ path: 'test-results/hud.png', omitBackground: true })
   await page.screenshot({ path: 'test-results/live-overview.png' })
   await page.getByRole('button', { name: '暂停统计' }).click()
   await expect(page.getByTestId('session-count')).toHaveText('0')
   await expect(page.getByTestId('listener-status')).toContainText('已暂停')
+  await expect(hud.locator('.rank-glyph')).toHaveAttribute('data-energy', '0.0000')
+  await expect.poll(() => rings.first().getAttribute('d')).toBe(restingRing)
+  await page.evaluate(async () => {
+    const s = await window.writer.snapshot()
+    await window.writer.saveSettings({ ...s.settings, appearance: { ...s.settings.appearance, reduceMotion: true } })
+    await window.writer.setRunning(true)
+  })
+  await expect(page.getByTestId('listener-status')).toContainText('监听中')
+  await app.evaluate(({ app }) => {
+    const requireNative = process.getBuiltinModule('module').createRequire(app.getAppPath() + '/package.json')
+    const hook = requireNative('uiohook-napi')
+    hook.uIOhook.keyTap(hook.UiohookKey.F24)
+  })
+  await expect(page.getByTestId('session-count')).not.toHaveText('0')
+  expect(await rings.first().getAttribute('d')).toBe(restingRing)
 })
 
-test('loads every audio candidate and keeps Node out of the renderer', async () => {
+test('loads all rank artwork and audio and keeps Node out of the renderer', async () => {
   const page = await settingsWindow()
   await expect(page.getByRole('heading', { name: '开始你的连击' })).toBeVisible()
   expect(await page.evaluate(() => 'require' in window)).toBe(false)
+  expect(await page.evaluate(async () => (await window.writer.snapshot()).assetErrors)).toEqual([])
+  const artwork = await page.evaluate(async () => {
+    const s = await window.writer.snapshot()
+    const sources = Object.entries(s.theme).filter(([rank]) => rank !== 'STORM').flatMap(([, entry]) => [entry.letter, entry.word])
+    return Promise.all(sources.map(async source => {
+      if (!source) return false
+      const image = new Image()
+      image.src = source
+      await image.decode()
+      return image.naturalWidth > 0 && image.naturalHeight > 0
+    }))
+  })
+  expect(artwork).toHaveLength(14)
+  expect(artwork.every(Boolean)).toBe(true)
   const media = await page.evaluate(async () => {
     const s = await window.writer.snapshot()
     return Promise.all(Object.entries(s.theme).filter(([rank, entry]) => rank !== 'STORM' && entry.audio).map(async ([rank, entry]) => {
@@ -174,7 +217,15 @@ test('storm preview is a non-focusable screen overlay and disabling the option s
     const s = await window.writer.snapshot()
     return s.stormEvent ? Date.now() - s.stormEvent.startedAt : -1
   }), { timeout: 5000, intervals: [100, 200, 200] }).toBeGreaterThanOrEqual(2800)
-  expect(await overlay.locator('.storm-caption').evaluate(el => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.7)
+  await expect(overlay.locator('.storm-video')).toBeVisible()
+  await expect.poll(() => overlay.locator('canvas.storm-video').evaluate(el => {
+    const canvas = el as HTMLCanvasElement
+    if (!canvas.width || !canvas.height) return false
+    const data = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data
+    let transparent = 0; let visible = 0
+    for (let i = 3; i < data.length; i += 4) { if (data[i] === 0) transparent++; if (data[i] > 40) visible++ }
+    return transparent > 100 && visible > 100
+  }), { timeout: 1500, intervals: [50, 100] }).toBe(true)
   await overlay.screenshot({ path: 'test-results/storm.png', omitBackground: true })
   await expect.poll(() => overlay.evaluate(async () => {
     const s = await window.writer.snapshot()
@@ -196,6 +247,14 @@ test('storm preview is a non-focusable screen overlay and disabling the option s
   })
   await page.getByRole('button', { name: '预览次元斩' }).click()
   await expect(overlay.locator('.storm-scene')).toHaveClass(/storm-reduced/)
+  await expect(overlay.locator('.storm-video')).toHaveCount(0)
+  await page.evaluate(async () => {
+    const s = await window.writer.snapshot()
+    await window.writer.saveSettings({ ...s.settings, appearance: { ...s.settings.appearance, reduceMotion: false } })
+  })
+  await expect(overlay.locator('.storm-video')).toHaveCount(1)
+  await overlay.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(overlay.locator('.storm-video')).toHaveCount(0, { timeout: 1000 })
   await expect.poll(() => page.evaluate(async () => (await window.writer.snapshot()).stormEvent), { timeout: 8000 }).toBeNull()
 })
 

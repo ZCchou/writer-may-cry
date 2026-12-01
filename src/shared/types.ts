@@ -8,10 +8,10 @@ export const rankNames: Record<Rank, string> = {
   S: 'Savage', SS: 'Sick Skills', SSS: "Smokin’ Sexy Style"
 }
 export interface ScoreSnapshot {
-  count: number; rate: number; rank: Rank; progress: number; nextCount: number | null
+  count: number; rate: number; rank: Rank; progress: number; nextCount: number | null; energy: number
 }
 export type ListenerStatus = 'stopped' | 'starting' | 'listening' | 'error' | 'permission'
-export interface ThemeEntry { letter?: string; word?: string; audio?: string }
+export interface ThemeEntry { letter?: string; word?: string; audio?: string; video?: string }
 export type ThemeKey = Rank | 'STORM'
 export interface AppSnapshot extends ScoreSnapshot {
   running: boolean; suspended: boolean; listener: ListenerStatus; listenerError: string | null

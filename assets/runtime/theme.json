@@ -1,10 +1,10 @@
 {
-  "D": { "audio": "D.mp3" },
-  "C": { "word": "C-word.png", "audio": "C.mp3" },
-  "B": { "letter": "B.png", "word": "B-word.png", "audio": "B.mp3" },
-  "A": { "letter": "A.png", "word": "A-word.png", "audio": "A.mp3" },
-  "S": { "word": "S-word.png", "audio": "S.mp3" },
-  "SS": { "audio": "SS.mp3" },
-  "SSS": { "audio": "SSS.mp3" },
-  "STORM": { "audio": "storm.wav" }
+  "D": { "letter": "rank-D-ai.png", "word": "word-D-ai.png", "audio": "D.mp3" },
+  "C": { "letter": "rank-C-ai.png", "word": "word-C-ai.png", "audio": "C.mp3" },
+  "B": { "letter": "rank-B-ai.png", "word": "word-B-ai.png", "audio": "B.mp3" },
+  "A": { "letter": "rank-A-ai.png", "word": "word-A-ai.png", "audio": "A.mp3" },
+  "S": { "letter": "rank-S-ai.png", "word": "word-S-ai.png", "audio": "S.mp3" },
+  "SS": { "letter": "rank-SS-ai.png", "word": "word-SS-ai.png", "audio": "SS.mp3" },
+  "SSS": { "letter": "rank-SSS-ai.png", "word": "word-SSS-ai.png", "audio": "SSS.mp3" },
+  "STORM": { "audio": "storm.wav", "video": "storm-user.mp4" }
 }

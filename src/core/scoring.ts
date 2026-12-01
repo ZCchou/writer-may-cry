@@ -24,6 +24,7 @@ export class ScoreEngine {
     const nextCount = index === 0 ? 1 : index === 7 ? null : thresholds[index - 1] * windowMinutes
     return {
       count, rate, rank: ranks[index], nextCount,
+      energy: count ? Math.max(0, Math.min(1, 1 - (time - this.events[this.events.length - 1]) / (windowMinutes * 60000))) : 0,
       progress: nextCount === null ? 1 : Math.max(0, Math.min(1, (count - lower) / (nextCount - lower)))
     }
   }

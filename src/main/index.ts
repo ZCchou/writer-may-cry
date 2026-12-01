@@ -17,7 +17,7 @@ import { UpdateController } from './update-controller'
 import { createUpdateSource } from './update-source'
 import { RELEASE_URL } from '../shared/updates'
 
-protocol.registerSchemesAsPrivileged([{ scheme: 'wmc-theme', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }])
+protocol.registerSchemesAsPrivileged([{ scheme: 'wmc-theme', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true } }])
 const now = () => Number(process.hrtime.bigint()) / 1e6
 const gotLock = app.requestSingleInstanceLock()
 let settings = structuredClone(defaultSettings)
@@ -293,10 +293,14 @@ else {
     theme = await loadTheme(app.isPackaged ? join(process.resourcesPath, 'theme') : join(app.getAppPath(), 'assets/runtime'))
     overlays = new StormOverlay(secureWindow, loadWindow, () => { stormEvent = null; publish(false) })
     updater = new UpdateController(app.getVersion(), createUpdateSource(error => { updaterQuitting = false; updater?.reportError(error) }), () => publish(false))
-    protocol.handle('wmc-theme', request => {
+    protocol.handle('wmc-theme', async request => {
       const url = new URL(request.url)
       const file = url.hostname === 'assets' ? theme.files.get(url.pathname) : undefined
-      return file ? net.fetch(pathToFileURL(file).toString()) : new Response('Not found', { status: 404 })
+      if (!file) return new Response('Not found', { status: 404 })
+      const response = await net.fetch(pathToFileURL(file).toString())
+      const headers = new Headers(response.headers)
+      headers.set('Access-Control-Allow-Origin', '*')
+      return new Response(response.body, { status: response.status, headers })
     })
     input = new InputAdapter(time => {
       if (listener !== 'listening') return

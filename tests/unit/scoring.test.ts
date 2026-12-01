@@ -4,6 +4,22 @@ import { defaultSettings, settingsSchema } from '../../src/shared/settings'
 import { IndependentKeys } from '../../src/core/independent-keys'
 
 describe('rolling scoring', () => {
+  it('charges on every key and decays over the configured scoring window', () => {
+    const engine = new ScoreEngine(defaultSettings.scoring)
+    expect(engine.snapshot(1000).energy).toBe(0)
+    engine.record(1000)
+    expect(engine.snapshot(1000).energy).toBe(1)
+    expect(engine.snapshot(151000).energy).toBeCloseTo(.5)
+    engine.record(151000)
+    expect(engine.snapshot(151000).energy).toBe(1)
+    expect(engine.snapshot(451000).energy).toBe(0)
+    engine.record(452000)
+    engine.reset()
+    expect(engine.snapshot(452000).energy).toBe(0)
+    engine.configure({ ...defaultSettings.scoring, windowMinutes: 1 })
+    engine.record(500000)
+    expect(engine.snapshot(530000).energy).toBeCloseTo(.5)
+  })
   it('shows the very first key as the next target while ready', () => {
     expect(new ScoreEngine(defaultSettings.scoring).snapshot(0)).toMatchObject({ rank: 'READY', nextCount: 1 })
   })

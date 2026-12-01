@@ -25,3 +25,15 @@ Source page: https://www.myinstants.com/en/instant/i-am-the-storm-that-is-approa
 Original research source is not packaged. Excerpt is 48kHz stereo 16-bit PCM.
 Community identity/title is not independently verified by human audition.
 The screen slash animation is implemented locally with CSS/SVG; it is not extracted game animation footage.
+
+0.3.1 user-guided visual reconstruction:
+rank-{D,C,B,A,S,SS,SSS}-ai.png and word-{D,C,B,A,S,SS,SSS}-ai.png:
+Generated with the built-in image_gen tool from screenshots supplied by the user on 2026-12-01.
+AI reconstruction/completion, not original extracted game textures. Transparent grayscale metal letters
+are rendered with runtime energy masks. Full prompts are in docs/rank-asset-prompts.md.
+Original game-inspired artwork rights remain with their respective owners; AI reconstruction does not
+establish permission to redistribute the underlying design.
+storm-user.mp4: user-provided file, titled "AE 次元斩 黑幕素材 附工程文件", video ID Av114675677136302 P1.
+5.00 seconds, 852x480 H.264 at 30fps, no audio stream. Packaged byte-for-byte; the application removes
+black pixels at playback. The 48-piece fracture finale is local SVG animation. The previous 0.2.0
+CSS slash scene has been replaced in the active theme. storm.wav remains the separate optional music.

@@ -7,6 +7,8 @@ import { mergeDraft } from '../../core/merge-draft'
 import { AudioVoices } from './audio-voices'
 import { StormScene } from './storm-scene'
 import { UpdatePanel } from './update-panel'
+import { RankRipples } from './rank-ripples'
+import { RankGlyph } from './rank-glyph'
 
 const isHud = location.hash === '#hud'
 const isStorm = location.hash.startsWith('#storm-')
@@ -63,10 +65,13 @@ function RankDisplay({ state, preview = false }: { state: AppSnapshot; preview?:
   }, [state.running, state.settings.audio.enabled, state.suspended])
   useEffect(() => { const pool = voices.current; return () => pool.stop() }, [])
   useEffect(() => { voices.current.setVolume(volume) }, [volume])
-  return <div key={eventId} className={`rank-display rank-${rank} ${flash ? 'rank-up' : ''} ${state.settings.appearance.reduceMotion ? 'reduced' : ''}`}>
-    <div className="rank-orbit" />
-    <div className="rank-letter"><AssetLabel key={rank} src={state.theme[rank]?.letter} text={rank === 'READY' ? '—' : rank} /></div>
-    <div className="rank-word"><AssetLabel key={`${rank}-word`} src={state.theme[rank]?.word} text={rankNames[rank]} /></div>
+  return <div className={`rank-display rank-${rank} ${flash ? 'rank-up' : ''} ${state.settings.appearance.reduceMotion ? 'reduced' : ''}`}>
+    <RankRipples rank={rank} inputSequence={state.inputSequence} revision={state.revision}
+      active={state.running && !state.suspended && state.listener === 'listening'} reduceMotion={state.settings.appearance.reduceMotion} />
+    <div key={eventId} className="rank-art">
+      <div className="rank-letter"><RankGlyph rank={rank} source={state.theme[rank]?.letter} energy={state.energy} reduceMotion={state.settings.appearance.reduceMotion} /></div>
+      <div className="rank-word"><AssetLabel key={`${rank}-word`} src={state.theme[rank]?.word} text={rankNames[rank]} /></div>
+    </div>
   </div>
 }
 
@@ -168,7 +173,7 @@ function Settings({ state }: { state: AppSnapshot }) {
 
         {tab === 'appearance' && <>
           <section className="panel"><div className="panel-title"><h2>尺寸与透明度</h2><span className="tag">保存后应用</span></div><label className="slider-field">组件缩放 <b>{Math.round(draft.appearance.scale * 100)}%</b><input aria-label="组件缩放" type="range" min="0.5" max="2" step="0.05" value={draft.appearance.scale} onChange={e => setAppearance({ scale: Number(e.target.value) })} /></label><label className="slider-field">透明度 <b>{Math.round(draft.appearance.opacity * 100)}%</b><input aria-label="透明度" type="range" min="0.3" max="1" step="0.05" value={draft.appearance.opacity} onChange={e => setAppearance({ opacity: Number(e.target.value) })} /></label></section>
-          <section className="panel"><Toggle label="始终置顶" hint="写作时保持在普通窗口之上" checked={draft.appearance.alwaysOnTop} onChange={v => setAppearance({ alwaysOnTop: v })} /><Toggle label="锁定位置" hint="防止意外拖动组件" checked={draft.appearance.locked} onChange={v => setAppearance({ locked: v })} /><Toggle label="鼠标穿透" hint="点击直接传递给下方窗口；从托盘关闭，重启后自动关闭" checked={draft.appearance.clickThrough} onChange={v => setAppearance({ clickThrough: v })} /><Toggle label="减少动画" hint="关闭升级闪光与缩放，仅保留淡入" checked={draft.appearance.reduceMotion} onChange={v => setAppearance({ reduceMotion: v })} />{state.platform === 'darwin' && <Toggle label="显示在所有桌面与全屏空间" checked={draft.appearance.allWorkspaces} onChange={v => setAppearance({ allWorkspaces: v })} />}</section>
+          <section className="panel"><Toggle label="始终置顶" hint="写作时保持在普通窗口之上" checked={draft.appearance.alwaysOnTop} onChange={v => setAppearance({ alwaysOnTop: v })} /><Toggle label="锁定位置" hint="防止意外拖动组件" checked={draft.appearance.locked} onChange={v => setAppearance({ locked: v })} /><Toggle label="鼠标穿透" hint="点击直接传递给下方窗口；从托盘关闭，重启后自动关闭" checked={draft.appearance.clickThrough} onChange={v => setAppearance({ clickThrough: v })} /><Toggle label="减少动画" hint="关闭升级闪光与缩放，背景波纹保持静止" checked={draft.appearance.reduceMotion} onChange={v => setAppearance({ reduceMotion: v })} />{state.platform === 'darwin' && <Toggle label="显示在所有桌面与全屏空间" checked={draft.appearance.allWorkspaces} onChange={v => setAppearance({ allWorkspaces: v })} />}</section>
           <button className="secondary" onClick={() => void window.writer.action('reset-position')}>将组件移回主屏幕 ↗</button>
         </>}
 
