@@ -19,6 +19,18 @@ User requests: reconstruct the seven metallic rank icons and complete evaluation
 - [x] 51 unit tests, typecheck and lint passed. Gray/half/full C renders inspected; generated PNG transparency checked. Word widths adapted to retain complete labels.
 - [x] Verify all fourteen generated PNGs load and inspect complete text; finish prompt/source record. Native image decoding confirmed transparent and visible pixels in every PNG.
 - [x] Run the final complete source desktop suite: 10 passed, 1 packaged-only skip. Installed package checks run in the release pipeline on each native platform.
-- [ ] Commit/push source, tag v0.3.1, follow all three platform release jobs to completion, verify public assets and the installed 0.3.0 updater discovering 0.3.1.
+- [x] Commit/push source, tag v0.3.1, follow all three platform release jobs to completion, verify public assets and the packaged 0.3.0 updater discovering 0.3.1.
 
-During the first desktop suite run, the existing exact-count SSS test observed 36 keys instead of the 30 sent on this shared global-keyboard desktop. Two isolated repeats passed without application changes. Native CI tests remain permission-gated as before; a final desktop run is still required.
+During the first desktop suite run, the existing exact-count SSS test observed 36 keys instead of the 30 sent on this shared global-keyboard desktop. Two isolated repeats passed without application changes. Native CI tests remain permission-gated as before; the final complete desktop run subsequently passed without application changes for that failure.
+
+## Published verification
+
+Release: https://github.com/ZCchou/writer-may-cry/releases/tag/v0.3.1
+
+Successful release run: https://github.com/ZCchou/writer-may-cry/actions/runs/46601462998
+
+- Windows x64, Mac arm64, Mac Intel x64 build/test/packaged-test jobs and publication all succeeded. Native global keyboard tests remain skipped on CI runners without monitoring permission; the final local source suite passed all 10 applicable tests, including both native keyboard tests, with the packaged-only updater test skipped locally.
+- Public latest-release API verified `v0.3.1`, `draft=false`, `prerelease=false`, three installers, blockmaps and `latest.yml`. Installer sizes: Windows 120577163 bytes; Mac arm64 132792032 bytes; Mac Intel 139946961 bytes. The publish job verified Windows metadata version, file size and SHA512 before upload.
+- The real packaged local Windows 0.3.0 application used its unchanged GitHub provider to discover 0.3.1: `mode=automatic`, `status=available`, `availableVersion=0.3.1`. No download or installation was triggered by this discovery check. Electron's live manual-discovery request returned HTTP200 and both 0.3.1 Mac DMGs.
+- All fourteen PNGs decoded and contain both fully transparent and visible pixels. Full labels visually inspected; prompt records saved in `docs/rank-base-asset-prompts.md` and `docs/rank-asset-prompts.md`. Final C and real-key SSS screenshots are in `docs/screenshots`.
+- No new platform signing claim: Windows remains unsigned; Mac remains ad-hoc signed without notarization, using manual download-page updates. Physical Mac keyboard permissions were not tested on hardware here.

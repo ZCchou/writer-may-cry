@@ -1,5 +1,7 @@
 # AI rank asset reconstruction prompts
 
+D/C/B/A base-letter prompts: [rank-base-asset-prompts.md](rank-base-asset-prompts.md).
+
 Generated serially with the built-in image_gen tool (transparent_background: true), using user-provided screenshots as edit targets and generated grayscale D / silver Dismal / gold Savage! as material references. No CLI/API fallback and no post-generation image editing. Original generated files retained; selected PNGs copied into assets/runtime.
 
 These are AI reconstructions from supplied screenshots, not verified original game source assets. All words were visually checked for full spelling and clipping; S/SS/SSS were visually checked for complete angular silhouettes.
