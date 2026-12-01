@@ -1,6 +1,6 @@
 {
   "name": "writer-may-cry",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "A floating desktop style rank for your keyboard flow",
   "main": "out/main/index.js",
   "author": "Writer May Cry",
@@ -61,20 +61,32 @@
       {
         "from": "assets/runtime",
         "to": "theme"
+      },
+      {
+        "from": "assets/branding/icon.png",
+        "to": "branding/icon.png"
+      },
+      {
+        "from": "src/renderer/src/assets/fonts/OFL.txt",
+        "to": "licenses/UnifrakturCook-OFL.txt"
       }
     ],
     "win": {
       "target": "nsis",
-      "signAndEditExecutable": false,
+      "icon": "assets/branding/icon.ico",
+      "signAndEditExecutable": true,
       "verifyUpdateCodeSignature": false
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "perMachine": false
+      "perMachine": false,
+      "installerIcon": "assets/branding/icon.ico",
+      "uninstallerIcon": "assets/branding/icon.ico"
     },
     "mac": {
       "target": "dmg",
+      "icon": "assets/branding/icon.icns",
       "category": "public.app-category.productivity",
       "minimumSystemVersion": "14.0",
       "identity": "-",

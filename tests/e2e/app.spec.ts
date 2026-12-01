@@ -45,6 +45,33 @@ test('first run opens onboarding and saves validated settings', async () => {
   await expect(page.getByLabel('滚动窗口（分钟）')).toHaveValue('10')
 })
 
+test('speed presets preserve the window and persist complete threshold sets', async () => {
+  const page = await settingsWindow()
+  await page.getByRole('button', { name: '先调整设置' }).click()
+  await page.getByRole('button', { name: '评分规则' }).click()
+  await expect(page.getByLabel('C 级门槛')).toHaveValue('10')
+  await expect(page.getByLabel('SSS 级门槛')).toHaveValue('60')
+  const presets = page.getByRole('group', { name: '升级速度预设' })
+  await presets.getByRole('button').filter({ hasText: '中' }).click()
+  await expect(page.getByLabel('C 级门槛')).toHaveValue('20')
+  await expect(page.getByLabel('SSS 级门槛')).toHaveValue('120')
+  await presets.getByRole('button').filter({ hasText: '慢' }).click()
+  await expect(page.getByLabel('A 级门槛')).toHaveValue('90')
+  await expect(page.getByLabel('SSS 级门槛')).toHaveValue('180')
+  await expect(page.getByLabel('滚动窗口（分钟）')).toHaveValue('5')
+  await page.getByLabel('C 级门槛').fill('31')
+  await expect(presets.locator('[aria-pressed=true]')).toHaveCount(0)
+  await presets.getByRole('button').filter({ hasText: '快' }).click()
+  await page.getByRole('button', { name: '保存设置' }).click()
+  await expect(page.getByRole('status')).toContainText('设置已保存')
+  await page.screenshot({ path: 'test-results/scoring-presets.png' })
+  await app.close()
+  app = await launch()
+  const reopened = await settingsWindow()
+  await reopened.getByRole('button', { name: '评分规则' }).click()
+  await expect(reopened.getByLabel('SSS 级门槛')).toHaveValue('60')
+})
+
 test('invalid thresholds cannot be saved and closing settings keeps the app running', async () => {
   const page = await settingsWindow()
   await page.getByRole('button', { name: '先调整设置' }).click()
@@ -69,6 +96,9 @@ test('starts the native listener, counts a real global key and resets when pause
   const hud = app.windows().find(w => w.url().endsWith('#hud'))!
   const rings = hud.locator('.rank-ripples path')
   await expect(rings).toHaveCount(1)
+  const ringRatio = await rings.first().evaluate(el => { const box = (el as SVGPathElement).getBBox(); return box.width / box.height })
+  expect(ringRatio).toBeGreaterThan(.9)
+  expect(ringRatio).toBeLessThan(1.1)
   const restingRing = await rings.first().getAttribute('d')
   // Generate one F24 through the native library. No text or global shortcut is typed.
   await app.evaluate(({ app }) => {
@@ -80,6 +110,15 @@ test('starts the native listener, counts a real global key and resets when pause
   await expect.poll(() => rings.first().getAttribute('d')).not.toBe(restingRing)
   await expect(hud.locator('.rank-display')).toHaveClass(/rank-SSS/)
   await expect(rings).toHaveCount(8)
+  const chargeFrames = await hud.locator('.rank-glyph').evaluate(async el => {
+    const values: number[] = []
+    for (let i = 0; i < 12; i++) { values.push(Number(el.getAttribute('data-charge'))); await new Promise(requestAnimationFrame) }
+    return values
+  })
+  expect(chargeFrames.some(v => v > 0 && v < .99)).toBe(true)
+  expect(chargeFrames.at(-1)).toBeGreaterThan(chargeFrames[0])
+  await expect(hud.locator('.rank-evaluation')).toHaveText('Smokin’ Sexy Style!!!')
+  expect(await hud.locator('.rank-word').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
   expect(Number(await hud.locator('.rank-glyph').getAttribute('data-energy'))).toBeGreaterThan(.95)
   await expect(hud.locator('.rank-display')).not.toHaveClass(/rank-up/)
   await expect.poll(() => rings.first().getAttribute('d')).toBe(restingRing)
@@ -91,6 +130,7 @@ test('starts the native listener, counts a real global key and resets when pause
   })
   await expect.poll(() => rings.first().getAttribute('d')).not.toBe(restingRing)
   await hud.screenshot({ path: 'test-results/hud.png', omitBackground: true })
+  await hud.locator('.rank-display').screenshot({ path: 'test-results/rank-SSS-energy.png', omitBackground: true })
   await page.screenshot({ path: 'test-results/live-overview.png' })
   await page.getByRole('button', { name: '暂停统计' }).click()
   await expect(page.getByTestId('session-count')).toHaveText('0')

@@ -116,8 +116,9 @@ function resume(reason: string) {
   if (!suspendedReasons.size) { session.resume(); silentReset(); updateInput() }
   publish(false)
 }
+function applicationIcon() { return app.isPackaged ? join(process.resourcesPath, 'branding', 'icon.png') : join(app.getAppPath(), 'assets/branding/icon.png') }
 function secureWindow(options: Electron.BrowserWindowConstructorOptions) {
-  const win = new BrowserWindow({ ...options, webPreferences: {
+  const win = new BrowserWindow({ icon: applicationIcon(), ...options, webPreferences: {
     preload: join(__dirname, '../preload/index.js'), nodeIntegration: false,
     contextIsolation: true, sandbox: true, backgroundThrottling: false
   } })
@@ -285,6 +286,8 @@ if (!gotLock) app.quit()
 else {
   app.on('second-instance', () => { if (store) openSettings() })
   app.whenReady().then(async () => {
+    if (process.platform === 'win32') app.setAppUserModelId('studio.writermaycry.desktop')
+    app.dock?.setIcon(applicationIcon())
     store = new SettingsStore(app.getPath('userData'))
     try { settings = await store.load() } catch { settings = structuredClone(defaultSettings); listenerError = '无法读取设置，已使用默认值。' }
     settings.appearance.clickThrough = false

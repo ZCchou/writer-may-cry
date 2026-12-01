@@ -37,3 +37,13 @@ storm-user.mp4: user-provided file, titled "AE 次元斩 黑幕素材 附工程�
 5.00 seconds, 852x480 H.264 at 30fps, no audio stream. Packaged byte-for-byte; the application removes
 black pixels at playback. The 48-piece fracture finale is local SVG animation. The previous 0.2.0
 CSS slash scene has been replaced in the active theme. storm.wav remains the separate optional music.
+
+0.3.2 application branding and clear text:
+assets/branding/wmc-source.png: AI-generated WMC monogram using the existing metallic rank letters as
+references. Built-in generation prompts and selected output recorded in docs/wmc-icon-prompt.md.
+icon.png is a byte-preserving copy. ICO and ICNS are format conversions by electron-builder's bundled
+icons tool, not newly generated artwork. Application/rank glyphs remain separate.
+HUD evaluation words now render with UnifrakturCook Bold, downloaded from Google Fonts:
+https://github.com/google/fonts/tree/main/ofl/unifrakturcook
+Copyright notices and SIL Open Font License are retained at src/renderer/src/assets/fonts/OFL.txt
+and packaged as licenses/UnifrakturCook-OFL.txt. Original AI word PNGs are retained as source assets.

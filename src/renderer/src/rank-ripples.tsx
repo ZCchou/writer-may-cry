@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { ranks, type Rank } from '../../shared/types'
 import { useSystemReducedMotion } from './use-reduced-motion'
 
-// Three closed, slightly uneven ellipses, with a travelling disturbance after a key.
+// Round concentric rings with a travelling disturbance after each key.
 function ringPath(layer: number, elapsed = 0, energy = 0, phase = 0): string {
   const envelope = energy * Math.exp(-elapsed / 240)
   const travel = elapsed / 105
@@ -11,8 +11,9 @@ function ringPath(layer: number, elapsed = 0, energy = 0, phase = 0): string {
     const uneven = 1 + .035 * Math.sin(angle * 3 + layer * .45) + .022 * Math.cos(angle * 5 - layer * .3)
     const wave = envelope * (.043 * Math.sin(angle * 4 - travel + phase - layer * .8)
       + .025 * Math.cos(angle * 7 + travel * .7 + phase) + .055 * Math.sin(travel - layer * .5))
-    return [125 + Math.cos(angle) * (77 + layer * 5.5) * (uneven + wave),
-      70 + Math.sin(angle) * (32 + layer * 4) * (uneven + wave * 1.6)]
+    const radius = 49 + layer * 3
+    return [125 + Math.cos(angle) * radius * (uneven + wave),
+      72 + Math.sin(angle) * radius * (uneven + wave)]
   })
   const midpoint = (a: number[], b: number[]) => `${((a[0] + b[0]) / 2).toFixed(2)},${((a[1] + b[1]) / 2).toFixed(2)}`
   return `M${midpoint(points[63], points[0])} ` + points.map((p, i) =>
@@ -67,8 +68,8 @@ export function RankRipples({ rank, inputSequence, revision, active, reduceMotio
   }, [inputSequence, revision, active, reduceMotion, systemReduced, restingPaths])
 
   return <svg ref={svg} className="rank-ripples" viewBox="0 0 250 170" aria-hidden="true">
-    <g transform="rotate(-14 125 70)">
-      <ellipse className="rank-glow" cx="125" cy="70" rx="98" ry="49" />
+    <g>
+      <circle className="rank-glow" cx="125" cy="72" r="65" />
       {restingPaths.map((d, i) => <path key={i} d={d} style={{ opacity: .72 - i * .065 }} />)}
     </g>
   </svg>

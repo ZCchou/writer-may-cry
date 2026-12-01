@@ -7,8 +7,8 @@ describe('post-SSS charge', () => {
   it('exposes a brief drop below SSS before a replacement key restores it', () => {
     const session = new Session(defaultSettings.scoring)
     session.setRunning(true)
-    for (let time = 0; time < 150; time++) session.record(time)
-    // 26 of 150 keys expire: before replacement124, after125 (SSS again).
+    for (let time = 0; time < 325; time++) session.record(time)
+    // 26 of 325 keys expire: before replacement299, after300 (SSS again).
     const transition = session.record(300025)
     expect(transition?.before.rank).toBe('SS')
     expect(transition?.after.rank).toBe('SSS')
@@ -39,14 +39,14 @@ describe('post-SSS charge', () => {
 
 describe('new defaults and legacy settings', () => {
   it('matches all six screenshot totals in a five-minute window', () => {
-    expect(defaultSettings.scoring.thresholds.map(n => n * defaultSettings.scoring.windowMinutes)).toEqual([5, 25, 50, 75, 100, 125])
+    expect(defaultSettings.scoring.thresholds.map(n => n * defaultSettings.scoring.windowMinutes)).toEqual([50, 100, 150, 200, 250, 300])
   })
   it('fills the new feature setting for old files and only upgrades unchanged legacy thresholds', () => {
     const old = JSON.parse(JSON.stringify(defaultSettings))
     delete old.effects
     old.scoring.thresholds = [40, 80, 120, 180, 240, 300]
     expect(settingsSchema.parse(old).effects.stormEnabled).toBe(true)
-    expect(migrateSettings(old).scoring.thresholds).toEqual([1, 5, 10, 15, 20, 25])
+    expect(migrateSettings(old).scoring.thresholds).toEqual([10, 20, 30, 40, 50, 60])
     old.scoring.thresholds = [2, 6, 11, 16, 21, 26]
     expect(migrateSettings(old).scoring.thresholds).toEqual([2, 6, 11, 16, 21, 26])
   })

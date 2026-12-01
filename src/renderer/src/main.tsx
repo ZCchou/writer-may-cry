@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createRoot } from 'react-dom/client'
-import { defaultSettings, settingsSchema, type AppSettings } from '../../shared/settings'
+import { defaultSettings, settingsSchema, scoringPresets, presetThresholds, type AppSettings } from '../../shared/settings'
 import { rankNames, type AppSnapshot, type Rank } from '../../shared/types'
 import './style.css'
 import { mergeDraft } from '../../core/merge-draft'
@@ -9,6 +9,7 @@ import { StormScene } from './storm-scene'
 import { UpdatePanel } from './update-panel'
 import { RankRipples } from './rank-ripples'
 import { RankGlyph } from './rank-glyph'
+import { RankWord } from './rank-word'
 
 const isHud = location.hash === '#hud'
 const isStorm = location.hash.startsWith('#storm-')
@@ -23,15 +24,6 @@ function useSnapshot() {
     return () => { alive = false; unsubscribe() }
   }, [])
   return state
-}
-
-function AssetLabel({ src, text, className = '' }: { src?: string; text: string; className?: string }) {
-  const [loaded, setLoaded] = useState(false)
-  useEffect(() => setLoaded(false), [src])
-  return <span className={`asset-label ${className}`}>
-    <span style={{ visibility: loaded ? 'hidden' : 'visible' }}>{text}</span>
-    {src && <img src={src} alt="" style={{ opacity: loaded ? 1 : 0 }} onLoad={() => setLoaded(true)} onError={() => setLoaded(false)} />}
-  </span>
 }
 
 function RankDisplay({ state, preview = false }: { state: AppSnapshot; preview?: boolean }) {
@@ -69,8 +61,8 @@ function RankDisplay({ state, preview = false }: { state: AppSnapshot; preview?:
     <RankRipples rank={rank} inputSequence={state.inputSequence} revision={state.revision}
       active={state.running && !state.suspended && state.listener === 'listening'} reduceMotion={state.settings.appearance.reduceMotion} />
     <div key={eventId} className="rank-art">
-      <div className="rank-letter"><RankGlyph rank={rank} source={state.theme[rank]?.letter} energy={state.energy} reduceMotion={state.settings.appearance.reduceMotion} /></div>
-      <div className="rank-word"><AssetLabel key={`${rank}-word`} src={state.theme[rank]?.word} text={rankNames[rank]} /></div>
+      <div className="rank-letter"><RankGlyph rank={rank} source={state.theme[rank]?.letter} energy={state.energy} inputSequence={state.inputSequence} reduceMotion={state.settings.appearance.reduceMotion} /></div>
+      <div className="rank-word"><RankWord rank={rank} /></div>
     </div>
   </div>
 }
@@ -167,7 +159,7 @@ function Settings({ state }: { state: AppSnapshot }) {
 
         {tab === 'scoring' && <>
           <section className="panel"><div className="panel-title"><h2>滚动时间窗口</h2><span className="tag">固定窗口</span></div><p className="subtle">始终统计最近一段时间。窗口越长，评分越平稳。</p><div className="presets">{[1, 3, 5, 10, 15].map(n => <button key={n} className={draft.scoring.windowMinutes === n ? 'chosen' : ''} onClick={() => setDraft(d => ({ ...d, scoring: { ...d.scoring, windowMinutes: n } }))}>{n} 分钟</button>)}</div><label className="number-field">自定义窗口<input aria-label="滚动窗口（分钟）" type="number" min="1" max="60" value={draft.scoring.windowMinutes} onChange={e => setDraft(d => ({ ...d, scoring: { ...d.scoring, windowMinutes: Number(e.target.value) } }))} /><span>分钟 · 1–60</span></label></section>
-          <section className="panel"><div className="panel-title"><h2>评级门槛</h2><button className="text-button" onClick={() => setDraft(d => ({ ...d, scoring: structuredClone(defaultSettings.scoring) }))}>恢复评分默认值</button></div><p className="subtle">每窗口分钟所需按键次数。D 级从第一次按键开始。</p><div className="threshold-head"><span>评级</span><span>次数 / 分钟</span><span>当前窗口所需</span></div>{(['C', 'B', 'A', 'S', 'SS', 'SSS'] as const).map((r, i) => <div className={`threshold-row rank-${r}`} key={r}><span><b>{r}</b><small>{rankNames[r]}</small></span><input type="number" min="1" max="100000" aria-label={`${r} 级门槛`} value={draft.scoring.thresholds[i]} onChange={e => setDraft(d => ({ ...d, scoring: { ...d.scoring, thresholds: d.scoring.thresholds.map((v, j) => i === j ? Number(e.target.value) : v) } }))} /><span>{(draft.scoring.thresholds[i] * draft.scoring.windowMinutes).toLocaleString()} <small>次</small></span></div>)}</section>
+          <section className="panel"><div className="panel-title"><h2>评级门槛</h2><button className="text-button" onClick={() => setDraft(d => ({ ...d, scoring: structuredClone(defaultSettings.scoring) }))}>恢复评分默认值</button></div><p className="subtle">每窗口分钟所需按键次数。D 级从第一次按键开始。</p><div className="scoring-presets" role="group" aria-label="升级速度预设">{scoringPresets.map(preset => { const chosen = draft.scoring.thresholds.every((value, i) => value === preset.interval * (i + 1)); return <button key={preset.label} type="button" aria-pressed={chosen} className={chosen ? "chosen" : ""} onClick={() => setDraft(d => ({ ...d, scoring: { ...d.scoring, thresholds: presetThresholds(preset.interval) } }))}><strong>{preset.label}</strong><span>每档 {preset.interval} 次 / 分钟</span></button> })}</div><div className="threshold-head"><span>评级</span><span>次数 / 分钟</span><span>当前窗口所需</span></div>{(['C', 'B', 'A', 'S', 'SS', 'SSS'] as const).map((r, i) => <div className={`threshold-row rank-${r}`} key={r}><span><b>{r}</b><small>{rankNames[r]}</small></span><input type="number" min="1" max="100000" aria-label={`${r} 级门槛`} value={draft.scoring.thresholds[i]} onChange={e => setDraft(d => ({ ...d, scoring: { ...d.scoring, thresholds: d.scoring.thresholds.map((v, j) => i === j ? Number(e.target.value) : v) } }))} /><span>{(draft.scoring.thresholds[i] * draft.scoring.windowMinutes).toLocaleString()} <small>次</small></span></div>)}</section>
           <div className="note"><span>ⓘ</span><p>更改窗口或门槛会清空本轮，从零开始。按键统计包含方向键、修饰键与快捷键，不包含鼠标和长按自动重复。</p></div>
         </>}
 

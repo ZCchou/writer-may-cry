@@ -1,0 +1,23 @@
+# WMC icon, clear text, rising smoke and speed presets — 0.3.2
+
+User requested an application icon reading WMC in the metallic rank style (desktop/taskbar/installer only); clearer, uncompressed complete evaluation words; progressive irregular overlapping smoke instead of direct flat filling; rounder background rings; defaults matching the screenshot 10/20/30/40/50/60 and fast/medium/slow presets spaced by 10/20/30.
+
+## Delivered behavior
+
+- WMC artwork generated serially by the asset subagent with built-in image_gen. Source and exact prompts are retained in `assets/branding/wmc-source.png` and `docs/wmc-icon-prompt.md`. `icon.png` is a byte-preserving copy; ICO/ICNS are format conversions with electron-builder's bundled icon tool. Windows PE resource editing is enabled so the icon is embedded without requiring a signing certificate. Runtime windows and Mac Dock use the packaged branding PNG.
+- Evaluation labels render as local scalable UnifrakturCook Bold text, retaining complete words and natural proportions. Existing AI word images remain as source material. The Google Fonts source and SIL OFL notices are included, with the license copied into every installed package.
+- Energy height eases toward the engine's window-based value with an explicit animation-frame interpolation. Two noise-modulated drifting smoke fields and a soft displaced front replace the hard rectangle. Per-key smoke clouds overlap in a bounded queue of eight with 1.2-second lifetimes. App/system reduced motion stop animation and show the current static energy.
+- Rank rings now have equal horizontal/vertical radii and the halo is circular. Rank-dependent ring counts and keyboard impulses remain.
+- Default thresholds are 10/20/30/40/50/60 per minute. Fast/medium/slow set multiples of 10/20/30 while preserving the chosen rolling window. A version marker migrates the untouched previous defaults once, retaining custom arrays and subsequent deliberate edits.
+
+## Evidence and delivery
+
+- [x] Migration/default test observed failing, then passing; updated prior screenshot and SSS-boundary tests for the new defaults. 52 unit tests pass.
+- [x] Existing desktop test first caught the old 2.408:1 ellipse; now asserts a near-1:1 ratio and observes multiple intermediate, increasing charge-frame values before full energy. Complete SSS text fits without clipping.
+- [x] Preset test covers fast/medium/slow, custom-state deselection, window preservation, save and restart. Its initial restart expectation incorrectly looked for completed onboarding; corrected the test. Full desktop run: 11 pass, 1 packaged-only skip.
+- [x] Typecheck and lint pass. Read-only reviewer found no Critical/Important issues; its burst-overwrite concern was addressed with the bounded queue.
+- [x] Windows installer built locally. `verify-app-icons.mjs` confirms actual EXE resource bytes contain the selected WMC ICO frame, and the package contains the runtime PNG and exact font license. Windows update manifest SHA512/size/version verification passed.
+- [x] Packaged Windows checks: 4 pass (presets/restart, real native input and gradual animation, all artwork/audio decoding, inert verified updater download without installation).
+- [ ] Push/tag v0.3.2, follow native Windows and both Mac builds through publication, verify the public release and real updater discovery.
+
+Mac hardware keyboard-monitoring permissions and platform signing remain unchanged from 0.3.1. No automatic installer restart was performed locally.

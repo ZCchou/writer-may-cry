@@ -72,3 +72,15 @@ html[data-view=storm],html[data-view=storm] body{background:transparent;overflow
 
 .rank-D,.rank-C{--word-width:110px}.rank-B{--word-width:145px}.rank-A{--word-width:220px}.rank-S{--word-width:145px}.rank-SS{--word-width:190px}.rank-SSS{--word-width:230px}
 .rank-word .asset-label{min-width:0;width:var(--word-width,170px)}.rank-word .asset-label>img{object-fit:fill}
+
+@font-face{font-family:'Rank Blackletter';src:url('./assets/fonts/UnifrakturCook-Bold.ttf') format('truetype');font-weight:700;font-style:normal;font-display:swap}
+.rank-word,.hud .rank-word{width:240px;max-width:240px;height:32px;display:flex;align-items:center;justify-content:center;font-style:normal;letter-spacing:0;text-shadow:none;flex-shrink:0}
+.rank-evaluation{display:block;max-width:100%;font:700 25px/1.18 'Rank Blackletter',Georgia,serif;white-space:nowrap;background:linear-gradient(155deg,#f1faff 8%,var(--rank) 45%,var(--energy-deep) 58%,var(--energy-light) 78%,var(--rank));background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 1px #07111e)}
+.rank-A .rank-evaluation{font-size:24px}.rank-SSS .rank-evaluation{font-size:22px}.rank-READY .rank-evaluation{font:italic 17px/1.2 Georgia,serif}
+.scoring-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 8px}.scoring-presets button{padding:12px 8px;background:#10141d;border:1px solid #ffffff12;border-radius:8px;color:#8c98ae}.scoring-presets strong{display:block;font-size:16px;margin-bottom:5px}.scoring-presets span{font-size:10px}.scoring-presets .chosen{border-color:#b3a7ff66;color:#d0c7ff;background:#aaa0ff13}
+.glyph-energy{filter:none}.glyph-energy rect{transition:none}.smoke-layer{transform-origin:120px 70px;animation:smoke-flow 4.8s ease-in-out infinite alternate}.smoke-layer-1{animation-name:smoke-counterflow;animation-duration:6.1s;opacity:.8}.smoke-burst{animation:smoke-rise 1.2s ease-out both}
+@keyframes smoke-flow{from{transform:translate(-8px,9px) rotate(-7deg) scale(1.03)}to{transform:translate(9px,-13px) rotate(9deg) scale(1.12)}}
+@keyframes smoke-counterflow{from{transform:translate(12px,5px) rotate(10deg)}to{transform:translate(-11px,-18px) rotate(-10deg) scale(1.13)}}
+@keyframes smoke-rise{0%{opacity:0;transform:translate(0,12px) scale(.8)}20%{opacity:.9}100%{opacity:0;transform:translate(-6px,-85px) scale(1.4)}}
+.glyph-reduced .smoke-layer,.glyph-reduced .smoke-burst{animation:none}.glyph-reduced .smoke-burst{display:none}
+@media(prefers-reduced-motion:reduce){.smoke-layer,.smoke-burst{animation:none}.smoke-burst{display:none}}

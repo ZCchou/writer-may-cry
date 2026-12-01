@@ -1,9 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import { ScoreEngine } from '../../src/core/scoring'
-import { defaultSettings, settingsSchema } from '../../src/shared/settings'
+import { defaultSettings, settingsSchema, migrateSettings } from '../../src/shared/settings'
 import { IndependentKeys } from '../../src/core/independent-keys'
 
 describe('rolling scoring', () => {
+  it('defaults to ten-step thresholds and only migrates untouched earlier defaults once', () => {
+    expect(defaultSettings.scoring.thresholds).toEqual([10, 20, 30, 40, 50, 60])
+    const old = { ...defaultSettings, scoring: { ...defaultSettings.scoring, thresholds: [1, 5, 10, 15, 20, 25] } }
+    delete (old as Record<string, unknown>).scoringDefaultsVersion
+    expect(migrateSettings(old).scoring.thresholds).toEqual([10, 20, 30, 40, 50, 60])
+    const custom = { ...old, scoring: { ...old.scoring, thresholds: [3, 6, 9, 12, 15, 18] } }
+    expect(migrateSettings(custom).scoring.thresholds).toEqual(custom.scoring.thresholds)
+    const deliberate = { ...defaultSettings, scoring: old.scoring }
+    expect(migrateSettings(deliberate).scoring.thresholds).toEqual(old.scoring.thresholds)
+  })
   it('charges on every key and decays over the configured scoring window', () => {
     const engine = new ScoreEngine(defaultSettings.scoring)
     expect(engine.snapshot(1000).energy).toBe(0)
@@ -25,10 +35,10 @@ describe('rolling scoring', () => {
   })
   it('uses the full five-minute window even at startup', () => {
     const engine = new ScoreEngine(defaultSettings.scoring)
-    for (let i = 0; i < 4; i++) engine.record(1000 + i)
-    expect(engine.snapshot(1200)).toMatchObject({ count: 4, rank: 'D', rate: 0.8 })
+    for (let i = 0; i < 49; i++) engine.record(1000 + i)
+    expect(engine.snapshot(1200)).toMatchObject({ count: 49, rank: 'D', rate: 9.8 })
     engine.record(1200)
-    expect(engine.snapshot(1200)).toMatchObject({ count: 5, rank: 'C', progress: 0 })
+    expect(engine.snapshot(1200)).toMatchObject({ count: 50, rank: 'C', progress: 0 })
   })
   it('expires events on the exact left boundary without extra idle decay', () => {
     const engine = new ScoreEngine(defaultSettings.scoring)
@@ -38,7 +48,7 @@ describe('rolling scoring', () => {
     expect(engine.snapshot(300010).count).toBe(1)
     expect(engine.snapshot(300020)).toMatchObject({ count: 0, rank: 'READY', progress: 0 })
   })
-  it.each([[4, 'D'], [5, 'C'], [25, 'B'], [50, 'A'], [75, 'S'], [100, 'SS'], [125, 'SSS']] as const)(
+  it.each([[49, 'D'], [50, 'C'], [100, 'B'], [150, 'A'], [200, 'S'], [250, 'SS'], [300, 'SSS']] as const)(
     'grades %i presses as %s', (count, rank) => {
       const engine = new ScoreEngine(defaultSettings.scoring)
       for (let i = 0; i < count; i++) engine.record(i)
@@ -46,8 +56,8 @@ describe('rolling scoring', () => {
     })
   it('scales thresholds with window length and reports progress between levels', () => {
     const engine = new ScoreEngine({ ...defaultSettings.scoring, windowMinutes: 1 })
-    for (let i = 0; i < 3; i++) engine.record(i)
-    expect(engine.snapshot(100)).toMatchObject({ rank: 'C', progress: 0.5, nextCount: 5 })
+    for (let i = 0; i < 15; i++) engine.record(i)
+    expect(engine.snapshot(100)).toMatchObject({ rank: 'C', progress: 0.5, nextCount: 20 })
     engine.reset()
     expect(engine.snapshot(200).rank).toBe('READY')
   })

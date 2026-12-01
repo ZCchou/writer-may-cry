@@ -7,6 +7,7 @@ export const scoringSchema = z.object({
 })
 export const settingsSchema = z.object({
   version: z.literal(1),
+  scoringDefaultsVersion: z.literal(2).default(2),
   onboardingComplete: z.boolean(),
   running: z.boolean(),
   scoring: scoringSchema,
@@ -23,9 +24,13 @@ export const settingsSchema = z.object({
 })
 export type ScoringSettings = z.infer<typeof scoringSchema>
 export type AppSettings = z.infer<typeof settingsSchema>
+export const scoringPresets = [
+  { label: '快', interval: 10 }, { label: '中', interval: 20 }, { label: '慢', interval: 30 }
+] as const
+export function presetThresholds(interval: number): number[] { return Array.from({ length: 6 }, (_, i) => interval * (i + 1)) }
 export const defaultSettings: AppSettings = {
-  version: 1, onboardingComplete: false, running: false,
-  scoring: { windowMinutes: 5, thresholds: [1, 5, 10, 15, 20, 25] },
+  version: 1, scoringDefaultsVersion: 2, onboardingComplete: false, running: false,
+  scoring: { windowMinutes: 5, thresholds: presetThresholds(10) },
   appearance: { scale: 1, opacity: 1, alwaysOnTop: true, locked: false, clickThrough: false, reduceMotion: false, allWorkspaces: false },
   audio: { enabled: false, volume: 0.35, acknowledged: false },
   system: { launchAtLogin: false, autoCheckUpdates: true }, effects: { stormEnabled: true }, position: null
@@ -34,7 +39,9 @@ export const defaultSettings: AppSettings = {
 export function migrateSettings(value: unknown): AppSettings {
   const parsed = settingsSchema.parse(value)
   const legacyFile = value !== null && typeof value === 'object' && !('effects' in value)
-  if (legacyFile && parsed.scoring.thresholds.join(',') === '40,80,120,180,240,300') {
+  const oldDefaults = value !== null && typeof value === 'object' && !('scoringDefaultsVersion' in value)
+  if ((legacyFile && parsed.scoring.thresholds.join(',') === '40,80,120,180,240,300')
+    || (oldDefaults && parsed.scoring.thresholds.join(',') === '1,5,10,15,20,25')) {
     parsed.scoring.thresholds = [...defaultSettings.scoring.thresholds]
   }
   return parsed
