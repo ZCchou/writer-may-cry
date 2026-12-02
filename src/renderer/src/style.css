@@ -8,44 +8,10 @@ html[data-view=hud],html[data-view=hud] body{background:transparent;overflow:hid
 
 /* Storm finisher: transparent, click-through scene; no desktop capture. */
 html[data-view=storm],html[data-view=storm] body{background:transparent;overflow:hidden;pointer-events:none;user-select:none}
-.storm-scene{position:fixed;inset:0;overflow:hidden;pointer-events:none;isolation:isolate;color:#e7e4ff;--scene-duration:5500ms;--scene-delay:0ms}
-.storm-veil{position:absolute;inset:0;background:#050213;animation:storm-veil var(--scene-duration) both;animation-delay:var(--scene-delay)}
-.storm-aura{position:absolute;inset:-30%;background:radial-gradient(ellipse at center,#8564ed30,transparent 53%);mix-blend-mode:screen;animation:storm-aura var(--scene-duration) both;animation-delay:var(--scene-delay)}
-.storm-sigil{position:absolute;left:50%;top:50%;width:min(67vw,75vh);height:min(67vw,75vh);transform:translate(-50%,-50%);animation:storm-sigil var(--scene-duration) both;animation-delay:var(--scene-delay)}
-.storm-sigil svg{width:100%;height:100%;fill:none;stroke:#bdacff;stroke-width:.7;filter:drop-shadow(0 0 8px #9a6dff80)}
-.storm-sigil svg path{stroke-width:.4;opacity:.5}
-.storm-cut{position:absolute;height:2px;width:170vw;transform-origin:center;transform:translate(-50%,-50%) rotate(var(--angle));background:linear-gradient(90deg,transparent,#8e62fa 20%,#f2f6ff 50%,#65c5ff 80%,transparent);box-shadow:0 0 6px #c7a6ff,0 0 16px #8057ff80;animation:storm-cut 3200ms both}
-.storm-cut>i{position:absolute;inset:-2px 22%;background:linear-gradient(90deg,transparent,#f7f9ff,transparent);opacity:.8}
-.storm-shards{position:absolute;inset:0}
-.storm-shards>i{position:absolute;left:50%;top:50%;width:30vw;height:26vh;clip-path:polygon(0 0,100% 7%,37% 100%);background:linear-gradient(145deg,#a587ff16,#436a9705);border-top:1px solid #d1beff80;animation:storm-shard var(--scene-duration) both;animation-delay:var(--scene-delay)}
-.storm-caption{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;animation:storm-caption var(--scene-duration) both;animation-delay:var(--scene-delay);text-shadow:0 2px 18px #000,0 0 40px #9d76ff50}
-.storm-caption>span{font:10px/2 'Segoe UI',sans-serif;letter-spacing:7px;color:#c2acff;display:block;margin-bottom:16px}
-.storm-caption strong{font:italic 700 clamp(28px,5.5vw,90px)/.95 Georgia,serif;letter-spacing:2px;white-space:nowrap;display:block}
-.storm-caption strong em{font-size:.82em;font-weight:400;color:#bfbeed}
-.storm-caption small{display:block;letter-spacing:9px;font-size:11px;color:#b6b1d1;margin-top:23px}
-.storm-vignette{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 35%,#12042830);animation:storm-veil var(--scene-duration) both;animation-delay:var(--scene-delay)}
+.storm-scene{position:fixed;inset:0;overflow:hidden;pointer-events:none;isolation:isolate;color:#e7e4ff}
 .storm-charge{display:flex;align-items:center;gap:15px;font-size:11px;color:#7d8aa5;border-bottom:1px solid #ffffff0b;padding:17px 0}
 .storm-charge strong{color:#c9b9ff;font-weight:500;font-size:16px}.storm-charge>span:last-child{margin-left:auto;font-size:10px}
-@keyframes storm-veil{0%{opacity:0}12%,72%{opacity:.48}100%{opacity:0}}
-@keyframes storm-aura{0%{opacity:0;transform:scale(.8)}30%,65%{opacity:1}100%{opacity:0;transform:scale(1.15)}}
-@keyframes storm-sigil{0%{opacity:0;transform:translate(-50%,-50%) rotate(-25deg) scale(.7)}22%{opacity:.55}68%{opacity:.25}100%{opacity:0;transform:translate(-50%,-50%) rotate(28deg) scale(1.35)}}
-@keyframes storm-cut{0%{opacity:0;clip-path:inset(0 50%)}8%{opacity:.95;clip-path:inset(0)}22%,65%{opacity:.55}100%{opacity:0;clip-path:inset(0)}}
-@keyframes storm-shard{0%,35%{opacity:0;transform:rotate(var(--shard-angle)) translateX(0)}48%{opacity:.7}100%{opacity:0;transform:rotate(var(--shard-angle)) translateX(var(--shard-distance)) rotate(20deg)}}
-@keyframes storm-caption{0%,15%{opacity:0;filter:blur(8px);transform:translate(-50%,-50%) scale(.9)}28%,64%{opacity:1;filter:blur(0);transform:translate(-50%,-50%) scale(1)}100%{opacity:0;filter:blur(4px);transform:translate(-50%,-50%) scale(1.03)}}
-.storm-reduced .storm-aura,.storm-reduced .storm-shards,.storm-reduced .storm-sigil{display:none}.storm-reduced .storm-cut{animation:none;opacity:.32}.storm-reduced .storm-cut>i{opacity:.4}.storm-reduced .storm-caption{animation:none;opacity:.8}.storm-reduced .storm-veil{animation:none;opacity:.18}
-@media(prefers-reduced-motion:reduce){.storm-aura,.storm-shards,.storm-sigil{display:none}.storm-cut{animation:none;opacity:.32}.storm-caption{animation:none;opacity:.8}.storm-veil,.storm-vignette{animation:none;opacity:.18}}
 
-/* Finale: a rectangle-wide fracture mesh, then individual glass panels fly away. */
-.storm-fracture{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.storm-fracture>svg{width:100%;height:100%;overflow:visible}
-.glass-fragment{fill:url(#glass-tint);stroke:#d4e6ff;stroke-width:.065;stroke-opacity:.85;transform-box:fill-box;transform-origin:center;animation:glass-break 1700ms both}
-.glass-cracks{fill:none;stroke:#dbeaff;stroke-width:.11;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 2px #acd2ff);stroke-dasharray:250;animation:glass-crack 1950ms both}
-.glass-impact{fill:none;stroke:#e7edff;stroke-width:.16;animation:glass-impact 900ms both;transform-box:fill-box;transform-origin:center}
-@keyframes glass-crack{0%{opacity:0;stroke-dashoffset:250}12%{opacity:.95}35%{stroke-dashoffset:0;opacity:.85}75%{opacity:.2}100%{opacity:0;stroke-dashoffset:0}}
-@keyframes glass-break{0%{opacity:0;transform:translate(0,0) rotate(0) scale(1)}9%,17%{opacity:.9;transform:translate(0,0) rotate(0) scale(1)}38%{opacity:.8}100%{opacity:0;transform:translate(var(--throw-x),var(--throw-y)) rotate(var(--piece-rotation)) scale(.64)}}
-@keyframes glass-impact{0%{opacity:0;transform:scale(.2)}20%{opacity:.8}100%{opacity:0;transform:scale(10)}}
-.storm-reduced .glass-fragment,.storm-reduced .glass-impact{display:none}.storm-reduced .glass-cracks{animation:none;opacity:.2;stroke-dasharray:none}
-@media(prefers-reduced-motion:reduce){.glass-fragment,.glass-impact{display:none}.glass-cracks{animation:none;opacity:.2;stroke-dasharray:none}}
 
 .update-message{margin:14px 0 6px}.download-progress{height:22px;position:relative;background:#0c111b;border-radius:5px;overflow:hidden;margin:12px 0}.download-progress>span{position:absolute;inset:0 auto 0 0;background:#9d8be73d;transition:width .2s}.download-progress>small{position:relative;display:block;padding:4px 8px;text-align:right;color:#c7bfff}
 
@@ -66,7 +32,7 @@ html[data-view=storm],html[data-view=storm] body{background:transparent;overflow
 .glyph-energy rect{transition:y .26s linear,height .26s linear}.glyph-energy{filter:drop-shadow(0 0 1px var(--energy-color))}
 .glyph-surface{opacity:.9}.glyph-reduced .glyph-energy rect{transition:none}
 .rank-ripples path:nth-child(n){stroke-width:1.8}.rank-glow{fill:none;stroke:var(--rank);stroke-width:12;opacity:var(--pulse,0);filter:blur(5px);transform:translate(var(--shake-x,0px),var(--shake-y,0px))}
-.storm-video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}.storm-video-fallback{position:absolute;inset:20% 0;border-top:1px solid #c5d8ff66;transform:rotate(-20deg)}
+.storm-video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
 .storm-reduced .storm-video{display:none}
 @media(prefers-reduced-motion:reduce){.rank-glow,.storm-video{display:none}.glyph-energy rect{transition:none}}
 

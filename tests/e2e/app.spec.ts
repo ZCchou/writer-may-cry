@@ -110,6 +110,7 @@ test('starts the native listener, counts a real global key and resets when pause
   await expect(page.getByTestId('session-count')).not.toHaveText('0')
   await expect.poll(() => rings.first().getAttribute('d')).not.toBe(restingRing)
   await expect(hud.locator('.rank-display')).toHaveClass(/rank-SSS/)
+  await expect(hud.locator('mask[id$="-mask"] image')).toHaveAttribute('href', /^data:image\/png;base64,/)
   await expect(rings).toHaveCount(8)
   const chargeFrames = await hud.locator('.rank-glyph').evaluate(async el => {
     const values: number[] = []
@@ -272,10 +273,9 @@ test('storm preview is a non-focusable screen overlay and disabling the option s
     const s = await window.writer.snapshot()
     return s.stormEvent ? Date.now() - s.stormEvent.startedAt : -1
   }), { timeout: 3000, intervals: [100, 100] }).toBeGreaterThanOrEqual(STORM_INTRO_MS + 4150)
-  await expect(overlay.locator('.storm-fracture')).toBeVisible()
-  expect(await overlay.locator('.glass-fragment').count()).toBeGreaterThan(20)
-  expect(await overlay.locator('.glass-fragment').first().evaluate(el => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.1)
-  await overlay.screenshot({ path: 'test-results/storm-shatter.png', omitBackground: true })
+  await expect(overlay.locator('.storm-fracture, .glass-fragment, .storm-vignette, .storm-video-fallback, .storm-cut')).toHaveCount(0)
+  await expect(overlay.locator('.storm-scene')).toHaveJSProperty('childElementCount', 1)
+  await overlay.screenshot({ path: 'test-results/storm-video-only.png', omitBackground: true })
   await page.getByText('SSS 次元斩', { exact: true }).click()
   await page.getByRole('button', { name: '保存设置' }).click()
   await expect.poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().filter(w => w.webContents.getURL().includes('#storm')).every(w => !w.isVisible()))).toBe(true)
@@ -289,6 +289,7 @@ test('storm preview is a non-focusable screen overlay and disabling the option s
   await page.getByRole('button', { name: '预览次元斩' }).click()
   await expect(overlay.locator('.storm-scene')).toHaveClass(/storm-reduced/)
   await expect(overlay.locator('.storm-video')).toHaveCount(0)
+  await expect(overlay.locator('.storm-scene')).toHaveJSProperty('childElementCount', 0)
   await page.evaluate(async () => {
     const s = await window.writer.snapshot()
     await window.writer.saveSettings({ ...s.settings, appearance: { ...s.settings.appearance, reduceMotion: false } })

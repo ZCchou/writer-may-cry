@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { Rank } from '../../shared/types'
 import { useSystemReducedMotion } from './use-reduced-motion'
+import { loadInset } from './glyph-inset'
 
 /** Retain the metal rim and composite rising, overlapping smoke inside the inset. */
 export function RankGlyph({ rank, source, energy, inputSequence, reduceMotion }: {
@@ -9,6 +10,15 @@ export function RankGlyph({ rank, source, energy, inputSequence, reduceMotion }:
   const id = useId().replace(/:/g, '')
   const [failedSource, setFailedSource] = useState<string>()
   const image = source && source !== failedSource ? source : undefined
+  const [inset, setInset] = useState<{ source: string; rank: Rank; mask: string }>()
+  useEffect(() => {
+    let alive = true
+    if (image) void loadInset(image, rank).then(mask => {
+      if (alive) setInset({ source: image, rank, mask })
+    }).catch(() => { /* Keep the original metal visible if the mask cannot load. */ })
+    return () => { alive = false }
+  }, [image, rank])
+  const mask = inset?.source === image && inset?.rank === rank ? inset.mask : undefined
   const level = Math.max(0, Math.min(1, energy))
   const svg = useRef<SVGSVGElement>(null)
   const front = useRef<SVGLinearGradientElement>(null)
@@ -50,12 +60,8 @@ export function RankGlyph({ rank, source, energy, inputSequence, reduceMotion }:
     : <text x="120" y="108" textAnchor="middle" fontFamily="Georgia, serif" fontStyle="italic" fontWeight="bold" fontSize={rank.length > 2 ? 77 : 104}>{rank === 'READY' ? '—' : rank}</text>
   return <svg ref={svg} className={`rank-glyph ${reduced ? 'glyph-reduced' : ''}`} viewBox="0 0 240 128" role="img" aria-label={`${rank} 评级`} data-energy={level.toFixed(4)}>
     <defs>
-      <filter id={`${id}-inset`} colorInterpolationFilters="sRGB">
-        <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  .2126 .7152 .0722 0 0" />
-        <feComponentTransfer><feFuncA type="table" tableValues="0 0 0 1 1 1 0 0 0" /></feComponentTransfer>
-      </filter>
       <mask id={`${id}-mask`} maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="128" style={{ maskType: 'alpha' }}>
-        <g filter={image ? `url(#${id}-inset)` : undefined} fill="white">{glyph}</g>
+        {image ? mask && <image href={mask} width="240" height="128" preserveAspectRatio="xMidYMid meet" /> : <g fill="white">{glyph}</g>}
       </mask>
       <linearGradient id={`${id}-energy`} x1="0" y1="1" x2=".35" y2="0">
         <stop offset="0" stopColor="var(--energy-deep)" /><stop offset=".55" stopColor="var(--energy-color)" /><stop offset="1" stopColor="var(--energy-light)" />
