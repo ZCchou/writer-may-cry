@@ -14,6 +14,7 @@ export function StormVideo({ source, startedAt }: { source: string; startedAt: n
     video.preload = 'auto'
     let stopped = false
     let frame = 0
+    let startTimer: ReturnType<typeof setTimeout> | undefined
     const draw = () => {
       if (stopped || video.readyState < 2) return
       context.drawImage(video, 0, 0, target.width, target.height)
@@ -29,17 +30,25 @@ export function StormVideo({ source, startedAt }: { source: string; startedAt: n
       context.putImageData(pixels, 0, 0)
       if (!video.ended) frame = video.requestVideoFrameCallback(draw)
     }
-    video.onloadedmetadata = () => {
-      target.width = video.videoWidth
-      target.height = video.videoHeight
+    const start = () => {
+      if (stopped) return
       const offset = Math.max(0, (Date.now() - startedAt) / 1000)
       if (offset >= video.duration) return
       video.currentTime = offset
       void video.play().then(() => { if (!stopped) frame = video.requestVideoFrameCallback(draw) }).catch(() => {})
     }
+    video.onloadedmetadata = () => {
+      if (stopped) return
+      target.width = video.videoWidth
+      target.height = video.videoHeight
+      const delay = startedAt - Date.now()
+      if (delay > 0) startTimer = setTimeout(start, delay)
+      else start()
+    }
     video.src = source
     return () => {
       stopped = true
+      clearTimeout(startTimer)
       video.cancelVideoFrameCallback(frame)
       video.pause()
       video.removeAttribute('src')

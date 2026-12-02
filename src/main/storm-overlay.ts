@@ -1,7 +1,8 @@
 import { BrowserWindow, screen } from 'electron'
 import type { AppSettings } from '../shared/settings'
+import { STORM_DURATION_MS } from '../shared/storm-timing'
 
-export const STORM_DURATION_MS = 5500
+export { STORM_DURATION_MS } from '../shared/storm-timing'
 export class StormOverlay {
   private readonly windows = new Map<number, { win: BrowserWindow; ready: Promise<void> }>()
   private timer: ReturnType<typeof setTimeout> | undefined

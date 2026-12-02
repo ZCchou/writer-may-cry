@@ -47,3 +47,13 @@ HUD evaluation words now render with UnifrakturCook Bold, downloaded from Google
 https://github.com/google/fonts/tree/main/ofl/unifrakturcook
 Copyright notices and SIL Open Font License are retained at src/renderer/src/assets/fonts/OFL.txt
 and packaged as licenses/UnifrakturCook-OFL.txt. Original AI word PNGs are retained as source assets.
+
+0.3.3 spoken storm introduction:
+you-shall-die.mp3: community-labelled DMC5 You shall die, downloaded 2026-12-02 from
+https://www.myinstants.com/media/sounds/dmc5-you-shall-die_10QcWjo.mp3
+Source page: https://www.myinstants.com/en/instant/dmc5-you-shall-die-70324/
+The clip is 2.159458 seconds after decoding to 48kHz stereo signed 16-bit PCM. It is padded to 2.2s,
+then followed by the complete unchanged storm.wav PCM in storm-sequence.wav (total 7.7s).
+Regeneration: tools/build-storm-audio.py with miniaudio. The spoken actor/game identification is based
+on the community label, not an independently verified original game extraction. Existing audio
+acknowledgement/master volume controls apply. Rights remain with the original owners.

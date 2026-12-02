@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createServer, type Server } from 'node:http'
 import { createHash } from 'node:crypto'
+import { STORM_INTRO_MS, STORM_DURATION_MS } from '../../src/shared/storm-timing'
 
 let app: ElectronApplication
 let dir: string
@@ -256,7 +257,7 @@ test('storm preview is a non-focusable screen overlay and disabling the option s
   await expect.poll(() => overlay.evaluate(async () => {
     const s = await window.writer.snapshot()
     return s.stormEvent ? Date.now() - s.stormEvent.startedAt : -1
-  }), { timeout: 5000, intervals: [100, 200, 200] }).toBeGreaterThanOrEqual(2800)
+  }), { timeout: STORM_DURATION_MS, intervals: [100, 200, 200] }).toBeGreaterThanOrEqual(STORM_INTRO_MS + 2800)
   await expect(overlay.locator('.storm-video')).toBeVisible()
   await expect.poll(() => overlay.locator('canvas.storm-video').evaluate(el => {
     const canvas = el as HTMLCanvasElement
@@ -270,7 +271,7 @@ test('storm preview is a non-focusable screen overlay and disabling the option s
   await expect.poll(() => overlay.evaluate(async () => {
     const s = await window.writer.snapshot()
     return s.stormEvent ? Date.now() - s.stormEvent.startedAt : -1
-  }), { timeout: 3000, intervals: [100, 100] }).toBeGreaterThanOrEqual(4150)
+  }), { timeout: 3000, intervals: [100, 100] }).toBeGreaterThanOrEqual(STORM_INTRO_MS + 4150)
   await expect(overlay.locator('.storm-fracture')).toBeVisible()
   expect(await overlay.locator('.glass-fragment').count()).toBeGreaterThan(20)
   expect(await overlay.locator('.glass-fragment').first().evaluate(el => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.1)
@@ -295,7 +296,27 @@ test('storm preview is a non-focusable screen overlay and disabling the option s
   await expect(overlay.locator('.storm-video')).toHaveCount(1)
   await overlay.emulateMedia({ reducedMotion: 'reduce' })
   await expect(overlay.locator('.storm-video')).toHaveCount(0, { timeout: 1000 })
-  await expect.poll(() => page.evaluate(async () => (await window.writer.snapshot()).stormEvent), { timeout: 8000 }).toBeNull()
+  await expect.poll(() => page.evaluate(async () => (await window.writer.snapshot()).stormEvent), { timeout: STORM_DURATION_MS + 2500 }).toBeNull()
+})
+
+test('disabling during the spoken introduction cancels the delayed video', async () => {
+  const page = await settingsWindow()
+  await page.getByRole('button', { name: '先调整设置' }).click()
+  await page.getByRole('button', { name: '声音反馈' }).click()
+  await page.getByRole('button', { name: '预览次元斩' }).click()
+  await expect.poll(() => app.windows().some(w => w.url().includes('#storm'))).toBe(true)
+  const overlay = app.windows().find(w => w.url().includes('#storm'))!
+  await expect(overlay.locator('.storm-scene')).toBeVisible()
+  const age = await page.evaluate(async () => Date.now() - (await window.writer.snapshot()).stormEvent!.startedAt)
+  expect(age).toBeLessThan(STORM_INTRO_MS)
+  await page.evaluate(async () => {
+    const s = await window.writer.snapshot()
+    await window.writer.saveSettings({ ...s.settings, effects: { stormEnabled: false } })
+  })
+  await overlay.waitForTimeout(STORM_INTRO_MS + 150)
+  expect(await page.evaluate(async () => (await window.writer.snapshot()).stormEvent)).toBeNull()
+  await expect(overlay.locator('.storm-video')).toHaveCount(0)
+  expect(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().filter(w => w.webContents.getURL().includes('#storm')).every(w => !w.isVisible()))).toBe(true)
 })
 
 test('rapid ranks overlap actual audio and SSS triggers a storm only after 25 additional keys', async () => {
@@ -347,7 +368,8 @@ test('rapid ranks overlap actual audio and SSS triggers a storm only after 25 ad
   })
   await tap(1)
   await expect.poll(() => page.evaluate(async () => (await window.writer.snapshot()).stormEvent?.id)).toBeGreaterThan(previewId)
-  await expect.poll(() => primaryOverlay.evaluate(() => (window as unknown as { testMusic: HTMLAudioElement[] }).testMusic.some(v => !v.paused && v.duration > 5.4 && v.duration < 5.7))).toBe(true)
+  await expect.poll(() => primaryOverlay.evaluate(() => (window as unknown as { testMusic: HTMLAudioElement[] }).testMusic.map(v => ({ playing: !v.paused, duration: v.duration, source: v.src, valid: !v.paused && v.duration > 7.6 && v.duration < 7.8 && v.src.endsWith('/storm-sequence.wav') }))))
+    .toEqual(expect.arrayContaining([expect.objectContaining({ valid: true })]))
   expect(await primaryOverlay.evaluate(async () => {
     try { await window.writer.setRunning(false); return false } catch { return true }
   })).toBe(true)

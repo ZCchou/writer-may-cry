@@ -1,6 +1,6 @@
-import { app, BrowserWindow, ipcMain, Menu, nativeImage, net, powerMonitor, protocol, screen, shell, systemPreferences, Tray } from 'electron'
+import { app, BrowserWindow, ipcMain, Menu, nativeImage, powerMonitor, protocol, screen, shell, systemPreferences, Tray } from 'electron'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { readFile } from 'node:fs/promises'
 import { z } from 'zod'
 import { Session } from '../core/session'
 import { visibleBounds } from '../core/window-bounds'
@@ -16,6 +16,7 @@ import { StormOverlay, STORM_DURATION_MS } from './storm-overlay'
 import { UpdateController } from './update-controller'
 import { createUpdateSource } from './update-source'
 import { RELEASE_URL } from '../shared/updates'
+import { themeResponse } from './theme-response'
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'wmc-theme', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true } }])
 const now = () => Number(process.hrtime.bigint()) / 1e6
@@ -300,10 +301,8 @@ else {
       const url = new URL(request.url)
       const file = url.hostname === 'assets' ? theme.files.get(url.pathname) : undefined
       if (!file) return new Response('Not found', { status: 404 })
-      const response = await net.fetch(pathToFileURL(file).toString())
-      const headers = new Headers(response.headers)
-      headers.set('Access-Control-Allow-Origin', '*')
-      return new Response(response.body, { status: response.status, headers })
+      const types: Record<string, string> = { png: 'image/png', mp3: 'audio/mpeg', wav: 'audio/wav', mp4: 'video/mp4', webm: 'video/webm' }
+      return themeResponse(await readFile(file), types[file.split('.').at(-1)!.toLowerCase()] ?? 'application/octet-stream', request.headers.get('range'), request.method)
     })
     input = new InputAdapter(time => {
       if (listener !== 'listening') return

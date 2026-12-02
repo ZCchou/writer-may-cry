@@ -6,5 +6,5 @@
   "S": { "letter": "rank-S-ai.png", "word": "word-S-ai.png", "audio": "S.mp3" },
   "SS": { "letter": "rank-SS-ai.png", "word": "word-SS-ai.png", "audio": "SS.mp3" },
   "SSS": { "letter": "rank-SSS-ai.png", "word": "word-SSS-ai.png", "audio": "SSS.mp3" },
-  "STORM": { "audio": "storm.wav", "video": "storm-user.mp4" }
+  "STORM": { "audio": "storm-sequence.wav", "video": "storm-user.mp4" }
 }
