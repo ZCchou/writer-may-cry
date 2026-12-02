@@ -15,7 +15,7 @@ describe('storm introduction', () => {
     expect(combined.readUInt32LE(24)).toBe(48000)
     expect(pcm.length / (48000 * 2 * 2)).toBeCloseTo(STORM_DURATION_MS / 1000, 3)
     expect(pcm.subarray(0, introBytes).some(value => value !== 0)).toBe(true)
-    expect(pcm.subarray(introBytes)).toEqual(music.subarray(44))
+    expect(pcm.subarray(introBytes).equals(music.subarray(44))).toBe(true)
   })
   it('enables the storm by default while retaining an explicit user opt-out', () => {
     expect(defaultSettings.effects.stormEnabled).toBe(true)

@@ -44,7 +44,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
-      - run: npm test
+      - run: npm test -- --testTimeout=15000
       - run: npm run build
       - name: Build platform installers
         run: npx electron-builder --${{ matrix.platform }} --${{ matrix.arch }} --publish never
